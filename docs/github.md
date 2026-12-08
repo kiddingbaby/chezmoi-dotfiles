@@ -14,8 +14,8 @@ gh auth setup-git --hostname github.com
 gh auth status --hostname github.com
 ```
 
-GitHub CLI 配置 Git 的凭据助手，chezmoi clone/push 时沿用 Git 的认证。访问私有模板库
-需要当前账号已有读取权限。不要把 token 写入仓库 URL 或提交到配置文件。
+GitHub CLI 配置 Git 的凭据助手，chezmoi clone/push 时沿用 Git 的认证。公开仓库可以直接
+clone；私有仓库需要当前账号已有读取权限。不要把 token 写入仓库 URL 或提交到配置文件。
 
 ## 创建自己的仓库
 
@@ -26,8 +26,9 @@ gh repo create YOUR_ACCOUNT/dotfiles --private \
   --template kiddingbaby/chezmoi-dotfiles
 ```
 
-将 `YOUR_ACCOUNT` 替换为自己的 GitHub 用户名。示例选择私有仓库；仅需学习时直接 clone
-本仓库，并使用 [README 的临时目录流程](../README.md#先在临时目录试用)。
+将 `YOUR_ACCOUNT` 替换为自己的 GitHub 用户名。示例选择私有仓库，避免个人配置被误公开；
+创建公开仓库同样可行。仅需学习时直接 clone 本仓库，并使用
+[README 的临时目录流程](../README.md#先在临时目录试用)。
 
 下面的命令用于准备由 chezmoi 管理的新设备，省略 `--apply` 以便先检查变化：
 

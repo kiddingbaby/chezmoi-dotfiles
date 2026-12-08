@@ -41,7 +41,8 @@ SSH 示例只引用本机密钥路径，不创建或携带密钥；age 私钥也
 ## 先在临时目录试用
 
 准备 Git 和 [chezmoi](https://www.chezmoi.io/install/)，clone 仓库后在仓库根目录运行下面的
-Bash 命令。私有仓库的认证见 [GitHub 集成](docs/github.md#连接-github)。
+Bash 命令。公开仓库可以直接 clone；私有仓库或推送的认证见
+[GitHub 集成](docs/github.md#连接-github)。
 这段示例把目标文件、配置、缓存和状态放进同一个临时目录。
 
 ```bash
