@@ -1,87 +1,49 @@
 # chezmoi-dotfiles
 
-一套可以直接用的 [chezmoi](https://www.chezmoi.io/) 配置示例，包含 Git、Bash、SSH 和 age
-加密。姓名、邮箱、密钥都只保存在本机，不进入仓库。
+[chezmoi](https://www.chezmoi.io/) 配置样例，提供 Git、Bash 和可选的 GitHub SSH 配置。
+姓名、邮箱和密钥路径由初始化时填写，保存在本机，不写入源模板。
 
-## 1. 安装 chezmoi
-
-macOS：
-
-```bash
-brew install chezmoi
-```
-
-Linux / macOS 官方脚本：
-
-```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
-```
-
-需要确保 `~/.local/bin` 在 `PATH` 里。
-
-已经用 [mise](https://mise.jdx.dev/) 的话，也可以：
-
-```bash
-mise use -g chezmoi@2.74.2
-```
-
-装好确认版本（需要 2.74 或更新）：
-
-```bash
-chezmoi --version
-```
-
-## 2. 初始化
-
-```bash
-chezmoi init https://github.com/kiddingbaby/chezmoi-dotfiles.git
-```
-
-第一次会问几个问题。答案保存在本机 `~/.config/chezmoi/chezmoi.toml`，仓库里不会出现实际值：
-
-| 问题 | 怎么回答 |
+| 源文件 | 目标文件 |
 | --- | --- |
-| Git name | 提交用的名字 |
-| Git email | 提交用的邮箱，可以用 GitHub 的 noreply 地址 |
-| Git editor | Git 提交时的编辑器，例如 `nvim`，直接回车为 `vi` |
-| Configure GitHub SSH | 需要生成 `~/.ssh/config` 就回答 `y`，不需要就 `n` |
-| GitHub SSH identity | 私钥路径，默认 `~/.ssh/id_ed25519_github` |
-| Enable age encryption | 需要加密保存敏感文件就回答 `y`，否则 `n` |
-| Age identity | age 私钥路径，默认 `~/.config/chezmoi/age.key` |
-| Age recipient | age 公钥，由 `chezmoi age-keygen` 打印 |
+| [home/dot_gitconfig.tmpl](home/dot_gitconfig.tmpl) | `~/.gitconfig` |
+| [home/dot_bash_aliases.tmpl](home/dot_bash_aliases.tmpl) | `~/.bash_aliases` |
+| [home/dot_config/git/ignore](home/dot_config/git/ignore) | `~/.config/git/ignore` |
+| [home/private_dot_ssh/private_config.tmpl](home/private_dot_ssh/private_config.tmpl) | `~/.ssh/config`，可选，权限 `600` |
 
-想启用加密的话，先在另一个终端生成密钥，初始化时把打印出的公钥填给 `Age recipient`：
+## 安装与初始化
 
-```bash
-mkdir -p ~/.config/chezmoi
-chezmoi age-keygen --output ~/.config/chezmoi/age.key
-chmod 600 ~/.config/chezmoi/age.key
-```
+安装 Git、[GitHub CLI](https://cli.github.com/) 和 [chezmoi 2.74+](https://www.chezmoi.io/install/)。
+macOS 可用 `brew install git gh chezmoi`；使用 mise 时可用 `mise use -g chezmoi@2.74.2`。
 
-初始化完成后，配置源文件在 `~/.local/share/chezmoi`。如果这台机器已经用 chezmoi 管理了
-别的配置，先确认现有源目录，不要重复初始化。
-
-## 3. 检查后应用
+先从本仓库创建自己的私有仓库，再初始化。将 `YOUR_ACCOUNT` 换成 GitHub 用户名：
 
 ```bash
-chezmoi diff     # 先看会改哪些文件
-chezmoi apply    # 写入家目录
-chezmoi verify   # 确认结果一致
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+gh repo create YOUR_ACCOUNT/dotfiles --private --template kiddingbaby/chezmoi-dotfiles
+chezmoi init https://github.com/YOUR_ACCOUNT/dotfiles.git
 ```
 
-默认会生成三个文件：
+按提示填写 Git 姓名、邮箱和编辑器。初始化配置可选启用 GitHub SSH 和 age 加密；
+启用 age 时填写本机私钥路径（identity）与公钥（recipient）。
+已有 chezmoi 源仓库时先核对 `chezmoi git -- remote -v`；`init` 不会把已有仓库切换到新 URL。
 
-- `~/.gitconfig`
-- `~/.bash_aliases`
-- `~/.config/git/ignore`
+```bash
+chezmoi diff
+chezmoi apply
+chezmoi verify
+GIT_CONFIG_GLOBAL="$HOME/.gitconfig.local" gh auth setup-git --hostname github.com
+```
 
-初始化时选了 GitHub SSH，才会额外生成 `~/.ssh/config`（权限 `600`）。
+应用前检查已有同名配置并保留需要的内容。最后一步把 GitHub 凭据助手放进模板包含的
+`.gitconfig.local`，避免后续应用覆盖它；该文件只留在本机。
 
-家目录里已有同名文件时，`chezmoi apply` 会提示如何处理，先看 `chezmoi diff` 再确认。
+源仓库默认在 `~/.local/share/chezmoi`，本机参数在 `~/.config/chezmoi/chezmoi.toml`。
+`.chezmoiroot` 将源状态限定在 `home/`，README 和工具配置不会写入家目录。
 
-## 4. 让 Bash 读到别名
+## Bash 与 SSH
 
-`.bash_aliases` 不会被自动加载，需要在 `~/.bashrc` 末尾加：
+Bash 未加载别名时，在 `~/.bashrc` 加入：
 
 ```bash
 if [ -f "$HOME/.bash_aliases" ]; then
@@ -89,80 +51,38 @@ if [ -f "$HOME/.bash_aliases" ]; then
 fi
 ```
 
-macOS 默认用 zsh，不会读取这个文件。
+macOS 默认的 zsh 不读取这个文件。
 
-## 5. 修改和同步
-
-改本机参数（姓名、邮箱、编辑器等）：
+SSH 选项只生成配置。每台机器需自行生成密钥并向 GitHub 添加公钥，默认私钥路径为
+`~/.ssh/id_ed25519_github`；已有 SSH 配置需先合并。认证就绪后可切换仓库地址：
 
 ```bash
-chezmoi edit-config
+chezmoi git remote set-url origin git@github.com:YOUR_ACCOUNT/dotfiles.git
 ```
 
-改仓库里的配置（Git、别名、SSH）：
+## 修改与同步
+
+姓名、邮箱等本机参数用 `chezmoi edit-config` 修改，再执行 `diff` 和 `apply`。
+再次 `init` 会重新生成本机配置，手动添加的选项需要事先保留。
+
+修改源模板并推送：
 
 ```bash
 chezmoi edit ~/.gitconfig
 chezmoi diff
 chezmoi apply
+chezmoi git diff
+chezmoi git add home/dot_gitconfig.tmpl
+chezmoi git -- commit -m "Update gitconfig"
+chezmoi git push
 ```
 
-改完提交回自己的仓库：
+普通文件在目标位置修改后用 `chezmoi re-add <文件>` 收录；模板继续用 `chezmoi edit`。
+新增文件用 `chezmoi add <文件>`，提交前检查源文件，避免录入明文凭据。
 
-```bash
-chezmoi cd
-git add -A
-git commit -m "Update gitconfig"
-git push
-```
+另一台已初始化的设备用 `chezmoi update` 拉取并应用；有本地修改时先用 `chezmoi diff`
+检查。新设备从初始化开始，跳过创建仓库这一步，各自填写本机参数。
 
-另一台已经初始化过的设备拉取并应用：
-
-```bash
-chezmoi update
-```
-
-新设备不要用 `update`，重新从第 2 步 `chezmoi init` 开始。
-
-## 6. 加密保存敏感文件（可选）
-
-```bash
-chezmoi add --encrypt ~/.config/myapp/credentials.toml
-```
-
-仓库里只会出现 `.age` 密文，私钥留在本机。生成密钥、换机、轮换见
-[age 加密](docs/encryption.md)。
-
-## 文件说明
-
-| 仓库里的文件 | 生成到 | 作用 |
-| --- | --- | --- |
-| `home/dot_gitconfig.tmpl` | `~/.gitconfig` | Git 用户、编辑器、别名 |
-| `home/dot_bash_aliases.tmpl` | `~/.bash_aliases` | Bash 别名，按系统选择 |
-| `home/dot_config/git/ignore` | `~/.config/git/ignore` | Git 全局忽略 |
-| `home/private_dot_ssh/private_config.tmpl` | `~/.ssh/config` | GitHub SSH，可选 |
-| `home/.chezmoi.toml.tmpl` | `~/.config/chezmoi/chezmoi.toml` | 初始化时提问 |
-| `home/.chezmoiignore` | — | 没启用 SSH 时跳过 `.ssh` |
-
-## 用自己的仓库
-
-在本仓库页面点 **Use this template → Create a new repository**，或：
-
-```bash
-gh repo create YOUR_ACCOUNT/dotfiles --private \
-  --template kiddingbaby/chezmoi-dotfiles
-```
-
-然后对 `YOUR_ACCOUNT/dotfiles` 执行第 2 步。推送、SSH、自动同步等细节见
-[GitHub 集成](docs/github.md)。
-
-## 更多文档
-
-- [GitHub 集成](docs/github.md)：创建仓库、推送、SSH 连接、多设备
-- [模板与可选文件](docs/templates.md)：本机参数、系统差异、条件文件
-- [age 加密](docs/encryption.md)：生成密钥、解密、轮换、安全边界
-
-仓库自带测试：`mise run check`（或安装 chezmoi、gitleaks 后运行
-`python3 -m unittest discover -s tests -v`）。
+`mise run check` 与 CI 使用 Gitleaks 扫描 Git 历史中的凭据。
 
 许可：[MIT](LICENSE)。

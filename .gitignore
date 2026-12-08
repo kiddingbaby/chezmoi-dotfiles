@@ -24,5 +24,3 @@ private_id_ed25519*
 private_id_ecdsa*
 private_dot_env*
 private_credentials.toml
-__pycache__/
-*.pyc
