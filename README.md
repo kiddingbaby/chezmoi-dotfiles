@@ -26,7 +26,7 @@ chezmoi init https://github.com/YOUR_ACCOUNT/dotfiles.git
 
 按提示填写 Git 姓名、邮箱和编辑器。初始化配置可选启用 GitHub SSH 和 age 加密；
 启用 age 时填写本机私钥路径（identity）与公钥（recipient）。
-已有 chezmoi 源仓库时先核对 `chezmoi git remote -v`；`init` 不会把已有仓库切换到新 URL。
+已有 chezmoi 源仓库时先核对 `chezmoi git -- remote -v`；`init` 不会把已有仓库切换到新 URL。
 
 ```bash
 chezmoi diff
