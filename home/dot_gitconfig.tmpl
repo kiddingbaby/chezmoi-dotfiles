@@ -1,0 +1,16 @@
+[user]
+    name = {{ .gitName | quote }}
+    email = {{ .gitEmail | quote }}
+
+[init]
+    defaultBranch = main
+
+[core]
+    excludesFile = ~/.config/git/ignore
+
+[alias]
+    st = status --short --branch
+    last = log -1 --stat
+
+[include]
+    path = ~/.gitconfig.local

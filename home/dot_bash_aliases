@@ -1,0 +1,4 @@
+# Load from an interactive Bash session with: . "$HOME/.bash_aliases"
+alias ll='ls -alF'
+alias la='ls -A'
+alias ..='cd ..'

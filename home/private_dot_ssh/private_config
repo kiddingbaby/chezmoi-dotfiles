@@ -1,0 +1,6 @@
+# Create a separate SSH key on each machine; keep the private key local.
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
