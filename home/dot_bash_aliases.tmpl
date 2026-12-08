@@ -1,0 +1,9 @@
+# Load from an interactive Bash session with: . "$HOME/.bash_aliases"
+{{ if eq .chezmoi.os "darwin" -}}
+alias ls='ls -G'
+{{ else if eq .chezmoi.os "linux" -}}
+alias ls='ls --color=auto'
+{{ end -}}
+alias ll='ls -alF'
+alias la='ls -A'
+alias ..='cd ..'

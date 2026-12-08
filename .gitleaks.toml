@@ -1,0 +1,10 @@
+title = "chezmoi public examples"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "age-secret-identity"
+description = "An age secret identity must never enter the example repository"
+regex = '''AGE-SECRET-KEY-[A-Z0-9-]+'''
+keywords = ["AGE-SECRET-KEY-"]

@@ -1,8 +1,36 @@
 {{- $gitName := promptStringOnce . "gitName" "Git name" -}}
 {{- $gitEmail := promptStringOnce . "gitEmail" "Git email" -}}
+{{- $gitEditor := promptStringOnce . "gitEditor" "Git editor" "vi" -}}
+{{- $githubSSH := promptBoolOnce . "githubSSH" "Configure GitHub SSH" false -}}
+{{- $githubSSHIdentity := "~/.ssh/id_ed25519_github" -}}
+{{- if $githubSSH -}}
+{{- $githubSSHIdentity = promptStringOnce . "githubSSHIdentity" "GitHub SSH identity" $githubSSHIdentity -}}
+{{- end -}}
+{{- $enableAge := promptBoolOnce . "enableAge" "Enable age encryption" false -}}
+{{- $ageIdentity := "" -}}
+{{- $ageRecipient := "" -}}
+{{- if $enableAge -}}
+{{- $ageIdentity = promptStringOnce . "ageIdentity" "Age identity" (printf "%s/age.key" (dir .chezmoi.configFile)) -}}
+{{- $ageRecipient = promptStringOnce . "ageRecipient" "Age recipient" -}}
+encryption = "age"
+useBuiltinAge = "true"
+
+[age]
+identity = {{ $ageIdentity | quote }}
+recipient = {{ $ageRecipient | quote }}
+
+{{ end -}}
 [data]
 gitName = {{ $gitName | quote }}
 gitEmail = {{ $gitEmail | quote }}
+gitEditor = {{ $gitEditor | quote }}
+githubSSH = {{ $githubSSH }}
+githubSSHIdentity = {{ $githubSSHIdentity | quote }}
+enableAge = {{ $enableAge }}
+{{ if $enableAge -}}
+ageIdentity = {{ $ageIdentity | quote }}
+ageRecipient = {{ $ageRecipient | quote }}
+{{ end }}
 
 [git]
 autoCommit = false

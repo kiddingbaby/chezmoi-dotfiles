@@ -6,11 +6,10 @@
     defaultBranch = main
 
 [core]
+    editor = {{ .gitEditor | quote }}
     excludesFile = ~/.config/git/ignore
 
 [alias]
-    st = status --short --branch
-    last = log -1 --stat
-
+{{ template "git-aliases.tmpl" . }}
 [include]
     path = ~/.gitconfig.local

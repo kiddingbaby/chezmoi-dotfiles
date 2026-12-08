@@ -43,8 +43,10 @@ GIT_CONFIG_GLOBAL="$HOME/.gitconfig.local" gh auth setup-git --hostname github.c
 `chezmoi apply` 不会移除助手配置；初始化前写入 `.gitconfig` 的助手只用于首次 clone。
 `.gitconfig.local` 不提交到源仓库，其中的可执行文件路径可能因设备而异。
 
-初始化会询问 Git name 和 Git email。邮箱可填写自己 GitHub 邮箱设置页面提供的 noreply
-地址。两个值进入本机配置，`.gitconfig` 在应用时渲染；源模板不存储这些值。
+初始化会询问 Git name、Git email 和 Git 编辑器，并可选择启用 GitHub SSH 和 age 加密。
+邮箱可填写自己 GitHub 邮箱设置页面提供的 noreply 地址。这些值进入本机配置，`.gitconfig`
+在应用时渲染；源模板不存储实际值。模板和提示流程见 [模板与可选文件](templates.md)，密钥
+配置见 [age 加密](encryption.md)。
 
 默认源仓库位于 `~/.local/share/chezmoi`，本机参数位于
 `~/.config/chezmoi/chezmoi.toml`。已有 chezmoi 源仓库时，应先确认它的 remote 和内容，
@@ -69,19 +71,19 @@ chezmoi git push
 姓名和邮箱这类本机参数用 `chezmoi edit-config` 修改，再执行 `chezmoi diff`、
 `chezmoi apply`。不要为了改邮箱把模板改成实际个人值。
 
-普通文件也可以在原位置编辑，例如修改 `~/.bash_aliases` 后：
+普通文件可以直接在原位置编辑，例如修改全局忽略规则 `~/.config/git/ignore` 后：
 
 ```bash
-chezmoi re-add ~/.bash_aliases
+chezmoi re-add ~/.config/git/ignore
 chezmoi git diff
-chezmoi git add home/dot_bash_aliases
+chezmoi git add home/dot_config/git/ignore
 chezmoi git -- diff --cached
-chezmoi git -- commit -m "Update Bash aliases"
+chezmoi git -- commit -m "Update global Git ignores"
 chezmoi git push
 ```
 
-`re-add` 不覆盖模板。模板文件继续用 `chezmoi edit`，或对已有差异使用
-`chezmoi merge ~/.gitconfig` 后检查模板内容。
+`re-add` 只同步普通文件，不覆盖模板。`.gitconfig`、`.bash_aliases` 和 `.ssh/config` 都是
+模板，继续用 `chezmoi edit`，或对已有差异使用 `chezmoi merge ~/.gitconfig` 后检查模板内容。
 
 新增普通配置时，例如 `chezmoi add ~/.editorconfig`，随后检查源文件和暂存差异再提交。
 只登记具体需要管理的路径；客户端登录文件、私钥、token 与 `.env` 不属于这些示例。
@@ -116,8 +118,9 @@ autoPush = true
 
 ## 可选：使用 SSH 连接 GitHub
 
-[`private_dot_ssh/private_config`](../home/private_dot_ssh/private_config) 展示单个 GitHub SSH
-身份。每台设备分别生成密钥并向 GitHub 添加公钥，按
+[`private_dot_ssh/private_config.tmpl`](../home/private_dot_ssh/private_config.tmpl) 展示单个
+GitHub SSH 身份；初始化时选择不启用时，[`.chezmoiignore`](../home/.chezmoiignore) 会跳过
+`.ssh`。每台设备分别生成密钥并向 GitHub 添加公钥，按
 [GitHub SSH 文档](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
 完成配置。应用前合并已有 `~/.ssh/config`；示例期望密钥路径为 `~/.ssh/id_ed25519_github`。
 `private_` 只控制文件权限，不会加密内容。

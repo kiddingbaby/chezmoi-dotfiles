@@ -1,0 +1,6 @@
+# Generate a separate SSH key per machine; keep the private key local.
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile {{ .githubSSHIdentity | quote }}
+    IdentitiesOnly yes

@@ -8,3 +8,21 @@
 *.key
 .gitconfig.local
 home/dot_gitconfig.local
+
+# Local identities, machine configuration and chezmoi-encoded private keys.
+age.txt
+private_age.txt
+key.txt
+private_key.txt
+chezmoi.toml
+private_chezmoi.toml
+id_rsa*
+id_ed25519*
+id_ecdsa*
+private_id_rsa*
+private_id_ed25519*
+private_id_ecdsa*
+private_dot_env*
+private_credentials.toml
+__pycache__/
+*.pyc
