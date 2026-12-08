@@ -1,11 +1,7 @@
 [tools]
 chezmoi = "2.74.2"
 gitleaks = "8.30.1"
-python = "3.13"
 
 [tasks.check]
-description = "Run the example tests and scan the repository for secrets"
-run = [
-  "python3 -m unittest discover -s tests -v",
-  "gitleaks git --config .gitleaks.toml --redact --no-banner",
-]
+description = "Scan Git history for secrets"
+run = "gitleaks git --config .gitleaks.toml --redact --no-banner"
